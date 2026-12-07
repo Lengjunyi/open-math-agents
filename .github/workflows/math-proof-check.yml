@@ -36,7 +36,12 @@ jobs:
           fi
           export PATH="$ELAN_HOME/bin:$PATH"
           cd "$OMA_FC"
-          lake exe cache get
+          ok=0
+          for attempt in 1 2 3; do
+            if lake exe cache get; then ok=1; break; fi
+            sleep 3
+          done
+          test "$ok" = 1
       - uses: actions/cache/save@v4
         continue-on-error: true
         with:
