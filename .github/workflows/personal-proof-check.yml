@@ -17,7 +17,7 @@ jobs:
           sparse-checkout: |
             tools
             data
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             /home/runner/oma-elan
@@ -41,6 +41,12 @@ jobs:
           cd "$OMA_FC"
           lake exe cache get
           lake build FormalConjecturesUtil FormalConjecturesForMathlib
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            /home/runner/oma-elan
+            /home/runner/oma-fc
+          key: personal-lean-9097e2f90e66-v1
       - name: Run official proof and axiom checker
         shell: bash
         run: |
@@ -48,9 +54,11 @@ jobs:
           export PATH="$ELAN_HOME/bin:$PATH"
           mkdir -p statements proofs
           curl -fsSL https://raw.githubusercontent.com/lefttosolve2/open-math-agents/main/statements/oeis-a098016.lean -o statements/oeis-a098016.lean
-          python3 -c 'import base64;open("proofs/oeis-a098016.lean","wb").write(base64.b64decode("aW1wb3J0IE9NQVN0YXRlbWVudHMuU19vZWlzX2EwOTgwMTYKCnRoZW9yZW0gT01BLnNvbHV0aW9uIDogdHlwZV9vZiUgQE9NQS5TX29laXNfYTA5ODAxNi5tYWluIDo9IGJ5CiAgcmludHJvIG4g4p+ocSwgaHEsIGjin6kKICBoYXZlIDo9IChOYXQubnRoX2x0X250aCBOYXQuaW5maW5pdGVfc2V0T2ZQcmVkX3ByaW1lKS4yIG4ubHRfc3VjY19zZWxmCiAgaGF2ZSA6PSBOYXQubGVfbnRoX29mX2x0X250aF9zdWNjIChieSBvbWVnYSA6IHEgPCBOYXQubnRoIE5hdC5QcmltZSAobiArIDEpKSBocQogIG9tZWdhCg=="))'
-          bash tools/check.sh proofs/oeis-a098016.lean verdict.json
+          python3 -c 'import base64;open("proofs/oeis-a098016.lean","wb").write(base64.b64decode("aW1wb3J0IE9NQVN0YXRlbWVudHMuU19vZWlzX2EwOTgwMTYKCnRoZW9yZW0gT01BLnNvbHV0aW9uIDogdHlwZV9vZiUgQE9NQS5TX29laXNfYTA5ODAxNi5tYWluIDo9IGJ5CiAgcmludHJvIG4g4p+ocSwgaHEsIGjin6kKICBoYXZlIDo9IE5hdC5udGhfc3RyaWN0TW9ubyAocCA6PSBOYXQuUHJpbWUpIE5hdC5pbmZpbml0ZV9zZXRPZlByZWRfcHJpbWUgKHNob3cgbiA8IG4gKyAxIGJ5IG9tZWdhKQogIGhhdmUgOj0gTmF0LmxlX250aF9vZl9sdF9udGhfc3VjYyAoYnkgb21lZ2EgOiBxIDwgTmF0Lm50aCBOYXQuUHJpbWUgKG4gKyAxKSkgaHEKICBvbWVnYQo="))'
+          rc=0
+          bash tools/check.sh proofs/oeis-a098016.lean verdict.json || rc=$?
           cat verdict.json
+          exit "$rc"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
